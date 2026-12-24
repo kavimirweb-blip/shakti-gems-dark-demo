@@ -1,0 +1,69 @@
+/* Shakti branding on top of design A (gk.css): their logo, and legibility over their bright photos. */
+.hdr .logo,.mnav .logo{display:flex;align-items:center}
+.logo img{height:66px;width:auto}
+.logo .lg-g{display:none}
+body.home .hdr:not(.solid) .lg-d{display:none}
+body.home .hdr:not(.solid) .lg-g{display:block}
+body.home .hdr:not(.solid){color:#fff}
+.open .mk{background:none;animation:none}
+.open .mk img{width:min(380px,70vw);animation:sgIn 1.4s var(--ease) both}
+@keyframes sgIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.flogo{width:190px;margin-bottom:18px}
+.hero:after{background:linear-gradient(180deg,rgba(5,5,5,.72),rgba(5,5,5,0) 24%,rgba(5,5,5,0) 36%,rgba(5,5,5,.86));z-index:1}
+.hero{color:#fff}
+.hero .btn{background:var(--champ);color:var(--char);border-color:var(--champ)}.hero .btn:hover{background:transparent;color:var(--champ)}
+.hero .lnk{color:#fff}
+.hero .wm{background-image:linear-gradient(105deg,#c9a45c 0,#c9a45c 38%,#e6cd91 47%,#fff 50%,#e6cd91 53%,#c9a45c 62%,#c9a45c 100%)}
+@media(max-width:860px){.logo img{height:48px}}
+@media(max-width:600px){.sechead{flex-wrap:wrap}.sechead>div{min-width:0;flex:1 1 100%}}
+
+/* shop by jewellery: strips that open (same behaviour as the Periza handwork section) */
+.ks{background:#090807;color:#fbf7f0}
+.ks .h2 em,.ks .eyebrow{color:#e6cd91}
+.ks-list{list-style:none;display:flex;gap:8px;height:min(76svh,760px);min-height:460px}
+.ks-slice{position:relative;flex:1;min-width:0;overflow:hidden;background:#050505;transition:flex 1s cubic-bezier(.65,0,.2,1)}
+.ks-slice.is-open{flex:5.5}
+.ks-slice img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.75) brightness(.7);transform:scale(1.06);transition:filter 1s,transform 1.4s var(--ease)}
+.ks-slice.is-open img{filter:none;transform:none}
+.ks-btn{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:18px;color:#fff;text-align:left;cursor:pointer}
+.ks-btn:focus-visible{outline-color:#e6cd91;outline-offset:-4px}
+.ks-no{font:500 11px/1 var(--sans);letter-spacing:.2em}
+.ks-name{font:400 clamp(20px,2vw,30px)/1 var(--serif);writing-mode:vertical-rl;transform:rotate(180deg);text-shadow:0 1px 14px rgba(0,0,0,.6);transition:opacity .4s;white-space:nowrap}
+.is-open .ks-name{opacity:0}.is-open .ks-btn{pointer-events:none}
+.ks-txt{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:70px 26px 26px;background:linear-gradient(transparent,rgba(5,5,5,.85));opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .5s,transform .7s var(--ease),visibility .5s}
+.is-open .ks-txt{opacity:1;visibility:visible;transform:none;transition-delay:.35s}
+.ks-txt p{font:400 clamp(18px,1.6vw,26px)/1.35 var(--serif);max-width:34ch;margin-bottom:16px}
+@media(max-width:760px){
+  .ks-list{flex-direction:column;height:auto;min-height:0}
+  .ks-slice,.ks-slice.is-open{flex:none}
+  .ks-slice{height:64px;transition:height .8s cubic-bezier(.65,0,.2,1)}
+  .ks-slice.is-open{height:68svh}
+  .ks-btn{flex-direction:row;align-items:center;justify-content:flex-start;gap:16px}
+  .is-open .ks-btn{align-items:flex-start}
+  .ks-name{writing-mode:horizontal-tb;transform:none}
+}
+
+/* "Gems & Jewels" under the hero wordmark, centred on it like the logo */
+.wm-lock{justify-self:start;width:max-content;max-width:100%;text-align:center}
+.wm-sub{display:block;margin-top:clamp(14px,2.2vw,34px);font:500 clamp(16px,2.6vw,40px)/1 var(--serif);letter-spacing:.34em;padding-left:.34em;text-transform:uppercase;color:#c9a45c;white-space:nowrap}
+.wm-sub{text-shadow:0 1px 10px rgba(5,5,5,.85)}@media(max-width:760px){.wm-sub{color:#e6cd91}}
+/* final S sits under the i; 10px closer */.wm-sub{position:relative;left:calc(.205 * clamp(72px,17vw,300px));margin-top:calc(clamp(14px,2.2vw,34px) - 10px)}@media(max-width:760px){.wm-sub{left:calc(.205 * 26vw)}}
+/* hero wordmark: Cinzel, the Roman capitals used by luxury jewellers, close to the shop logo */.hero .wm,.wm-sub{font-family:Cinzel,"Cormorant Garamond",serif}.hero .wm{font-size:clamp(56px,10.6vw,190px);text-transform:uppercase;letter-spacing:.02em;line-height:.9;margin-left:0}@media(max-width:860px){.hero .wm{font-size:17.5vw}}
+.wm-sub{left:calc(.305 * clamp(56px,10.6vw,190px))}@media(max-width:860px){.wm-sub{left:calc(.305 * 17.5vw)}}
+
+/* loading screen: the logo is drawn in a gold line, then the finished logo settles over it */
+.open .mk.draw{display:grid;width:min(460px,78vw)}
+.mk.draw>*{grid-area:1/1;width:100%;height:auto}
+.mk.draw svg{overflow:visible;filter:drop-shadow(0 0 6px rgba(230,205,145,.45));animation:lgOut .9s ease 2.9s forwards}
+.mk.draw path{fill:none;stroke:url(#lg);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1;stroke-dashoffset:1;visibility:hidden;animation:lgDraw var(--t) cubic-bezier(.55,.1,.35,1) var(--d) forwards}
+.open .mk.draw img{width:100%;opacity:0;animation:lgIn 1s ease 2.75s forwards}
+@keyframes lgDraw{from{stroke-dashoffset:1;visibility:visible}to{stroke-dashoffset:0;visibility:visible}}
+@keyframes lgIn{to{opacity:1}}
+@keyframes lgOut{to{opacity:0}}
+.open .mk.draw{width:min(520px,82vw)}.mk.draw path{stroke-width:2.8}.mk.draw path[style*="--t:0.70s"]{stroke-width:1.4}
+
+/* footer wordmark: same lockup as the top of the home page */
+.ft-lock{width:max-content;max-width:100%;text-align:center;margin:70px 0 34px}
+.ftr .ft-lock .bw{font-family:Cinzel,"Cormorant Garamond",serif;font-size:clamp(56px,10.6vw,190px);text-transform:uppercase;letter-spacing:.02em;line-height:.9;margin:0}
+@media(max-width:860px){.ftr .ft-lock .bw{font-size:17.5vw}}
+/* faint shop name behind the footer links, 10% */.ftr .cols{position:relative;isolation:isolate}.ftr .cols::before,.ftr .cols::after{position:absolute;left:0;right:0;z-index:-1;pointer-events:none;text-align:center;white-space:nowrap;font-family:Cinzel,"Cormorant Garamond",serif;line-height:1;color:#c9a45c;opacity:.1}.ftr .cols::before{content:"SHAKTI"/"";top:50%;transform:translateY(-72%);font-size:clamp(70px,19vw,330px);letter-spacing:.04em}.ftr .cols::after{content:"GEMS & JEWELS"/"";top:50%;transform:translateY(calc(clamp(70px,19vw,330px) * .34));font-size:clamp(20px,4.6vw,80px);letter-spacing:.34em;padding-left:.34em}

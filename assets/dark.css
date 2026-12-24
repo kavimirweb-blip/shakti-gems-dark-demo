@@ -1,0 +1,26 @@
+/* All-black version: every section on pitch black, ivory text, gold accents. Loads after gk.css and shakti.css. */
+:root{color-scheme:dark;--ivory:#090807;--bone:#100e0b;--white:#14110e;--ink:#f2ead9;--mute:#a89e8c;--char:#c3a060;--champ:#b08a4a;--line:rgba(230,205,145,.18)}
+body{background:#090807}
+
+/* header uses the bright gold logo */
+.hdr,body.home .hdr.solid{background:rgba(9,8,7,.94)}
+.logo img.lg-d,body.home .hdr .logo img.lg-d{display:none}
+.logo img.lg-g,body.home .hdr .logo img.lg-g{display:block}
+.ann,.open,.ftr,.ks{background-color:#090807}
+.ann{border-bottom:1px solid var(--line);color:#e6dfd0}
+.story{background:#090807;color:#f2ead9}
+.btn.light{background:#f2ead9;border-color:#f2ead9;color:#090807}.btn.light:hover{background:transparent;color:#f2ead9}
+.hero .btn{color:#090807}
+.ic .ct,.pc .bdg.so,.toast,.co .stepper b.on,.sz button.on,.pc .qa:hover{color:#090807}
+
+/* panels that were white or cream */
+.giftband{background:#100e0b}
+.giftband .card,.gcard .cd{background:#14110e;border:1px solid var(--line);box-shadow:none}
+.chip,.filt .range input,.sz button,.qty,.drawer .df,.co .stepper b,.f input,.f select,.f textarea,.opt-card,.ordsum,.paybox,.done .box,.ord{background:#14110e}
+.sz button.on,.co .stepper b.on{background:var(--char)}
+.pc .qa{background:rgba(9,8,7,.94)}
+.pc .qa:hover{background:var(--char)}
+.demo,.tbc{background:#17130c;border-color:var(--line);color:#e6cd91}
+select,option,input,textarea{color:#f2ead9}
+.pc .wl svg{stroke:#f2ead9;filter:drop-shadow(0 0 3px rgba(0,0,0,.8))}.pc .wl.on svg{fill:#e6cd91;stroke:#e6cd91}
+.info .desc,.acc .bd,.doc p,.doc li{color:#c9c0ae}.stock.low{color:#e6cd91}.stock.out{color:#e08a8a}
