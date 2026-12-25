@@ -24,3 +24,5 @@ body{background:#090807}
 select,option,input,textarea{color:#f2ead9}
 .pc .wl svg{stroke:#f2ead9;filter:drop-shadow(0 0 3px rgba(0,0,0,.8))}.pc .wl.on svg{fill:#e6cd91;stroke:#e6cd91}
 .info .desc,.acc .bd,.doc p,.doc li{color:#c9c0ae}.stock.low{color:#e6cd91}.stock.out{color:#e08a8a}
+/* opening screen canvas fills the window */
+.open canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
