@@ -77,40 +77,55 @@
       ${ps.map(p => `<a class="mt" href="#/product/${p.slug}"><div class="im"><img loading="lazy" src="${imgT(p.imgs[0])}" alt=""></div><span>${esc(p.name)}</span></a>`).join('')}</div></div>`;
   }
   function megaCollections() {
-    return `<div class="nv"><a href="#/collections/all">Collections</a><div class="mega"><div><h4>Browse</h4><ul>${GK.COLLECTIONS.filter(c => !c.cat && c.slug !== 'gifts').map(c => `<li><a href="#/collections/${c.slug}">${esc(c.n)}</a></li>`).join('')}</ul></div>
+    return `<div class="nv"><a href="#/collections/all">Collections</a><div class="mega"><div><h4>Browse</h4><ul>${GK.COLLECTIONS.filter(c => !c.cat && !c.f).map(c => `<li><a href="#/collections/${c.slug}">${esc(c.n)}</a></li>`).join('')}</ul></div>
       <div><h4>By piece</h4><ul>${GK.CATS.slice(4).map(c => `<li><a href="#/collections/${c.k === 'sets' ? 'jewellery-sets' : c.k === 'men' ? 'mens-jewellery' : c.k}">${esc(c.n)}</a></li>`).join('')}</ul></div>
       ${[25, 63].map(i => `<a class="mt" href="#/collections/all"><div class="im"><img loading="lazy" src="${imgT(i)}" alt=""></div><span>The Shakti edit</span></a>`).join('')}</div></div>`;
+  }
+  const PAGES = [['Contact Us', '#/pages/contact'], ['About Us', '#/pages/story']];
+  const chev = '<svg class="nchev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>';
+  const kidLinks = kids => kids.map(k => `<li><a href="#/collections/${k[0]}">${esc(k[1])}</a></li>`).join('');
+  const label = n => `<span>${esc(n)}</span>`;
+  function megaPanel(slug, n, kids) {
+    const col = GK.COLLECTIONS.find(c => c.slug === slug), ps = pub().filter(col.f);
+    const tiles = [...new Set(ps.filter(p => p.featured).concat(ps))].slice(0, 3);
+    return `<div class="nv"><a href="#/collections/${slug}">${label(n)}${chev}</a><div class="mega"><div><h4>${esc(n)}</h4><ul>${kidLinks(kids)}</ul></div>
+      ${tiles.map(p => `<a class="mt" href="#/product/${p.slug}"><div class="im"><img loading="lazy" src="${imgT(p.imgs[0])}" alt=""></div><span>${esc(p.name)}</span></a>`).join('')}</div></div>`;
+  }
+  function topNav() {
+    return GK.MENU.map(([slug, n, , , kids]) => kids.length ? megaPanel(slug, n, kids) : `<a href="#/collections/${slug}">${label(n)}</a>`).join('') + PAGES.map(([t, l]) => `<a href="${l}">${label(t)}</a>`).join('');
   }
   function header() {
     return `<header class="hdr" id="hdr"><button class="ic burger" data-open="mnav" aria-label="Open menu">${I.menu}</button>
       <a class="logo" href="#/" aria-label="Shakti Gems &amp; Jewels home"><img class="lg-d" src="img/logo-deep.png" alt="Shakti Gems &amp; Jewels"><img class="lg-g" src="img/logo-gold.png" alt="" aria-hidden="true"></a>
-      <nav class="nav" aria-label="Main"><a href="#/collections/new-arrivals">New</a>${megaCat('earrings')}${megaCat('rings')}${megaCat('bangles')}${megaCat('bracelets')}${megaCat('necklaces')}${megaMen()}${megaGifts()}${megaCollections()}</nav>
+      <nav class="nav" aria-label="Main">${topNav()}</nav>
       <div class="icons"><button class="ic" data-open="search" aria-label="Search">${I.search}</button><a class="ic hide-m" href="#/account" aria-label="Account">${I.user}</a><a class="ic" href="#/wishlist" aria-label="Wishlist">${I.heart}<span class="ct" data-wishct></span></a><button class="ic" data-open="cart" aria-label="Shopping bag">${I.bag}<span class="ct" data-cartct></span></button></div></header>`;
   }
   function footer() {
     const s = S();
     const col = (h, items) => `<div><h5>${h}</h5><ul>${items.map(([t, l]) => `<li><a href="${l}">${t}</a></li>`).join('')}</ul></div>`;
-    return `<footer class="ftr"><div class="cols"><div><img class="flogo" src="img/logo-gold.png" alt="Shakti Gems &amp; Jewels"><p style="max-width:34ch;font-size:14px">${esc(s.tagline)} Designer diamond and gold jewellery, South Delhi.</p><p style="margin-top:14px;font-size:13px;color:#8c8377">${esc(s.contactNote)}</p></div>
-      ${col('Shop', [['All jewellery', '#/collections/all'], ['Earrings', '#/collections/earrings'], ['Rings', '#/collections/rings'], ['Bangles', '#/collections/bangles'], ['Bracelets', '#/collections/bracelets'], ['Necklaces', '#/collections/necklaces'], ['Pendants', '#/collections/pendants'], ["Men's jewellery", '#/collections/mens-jewellery'], ['Gifts', '#/collections/gifts']])}
-      ${col('Customer care', [['Contact us', '#/pages/contact'], ['Shipping information', '#/pages/shipping'], ['Returns and exchanges', '#/pages/returns'], ['FAQs', '#/pages/faq'], ['Track order', '#/track']])}
-      ${col('About', [['Our story', '#/pages/story'], ['Our craft', '#/pages/craft'], ['Our collections', '#/collections/all']])}
-      ${col('Legal', [['Privacy policy', '#/pages/privacy'], ['Terms and conditions', '#/pages/terms'], ['Refund policy', '#/pages/refunds'], ['Shipping policy', '#/pages/shipping'], ['Cancellation policy', '#/pages/cancellation'], ['Grievance officer', '#/pages/grievance']])}</div>
-      
-      <div class="bot"><span>\u00A9 2026 Shakti Gems & Jewels. Demo storefront with sample prices. <a href="https://www.instagram.com/${esc(s.instagram)}" rel="noopener" target="_blank">Instagram</a> \u00B7 </span><span class="pay">${s.payments.upi ? '<span>UPI</span>' : ''}${s.payments.card ? '<span>CARDS</span>' : ''}${s.payments.netbanking ? '<span>NETBANKING</span>' : ''}</span></div></footer>`;
+    return `<footer class="ftr"><div class="cols">
+      ${col('About us', [['Our story', '#/pages/story'], ['Our craft', '#/pages/craft'], ['Privacy policy', '#/pages/privacy'], ['Terms and conditions', '#/pages/terms'], ['Shipping policy', '#/pages/shipping'], ['Grievance officer', '#/pages/grievance']])}
+      <div><h5>Why Shakti?</h5><ul><li><span>Govt. certified</span></li><li><span>Govt. approved valuer</span></li><li><span>Lifetime exchange</span></li><li><span>We customise and make to order</span></li><li><span>Transparent dealing</span></li><li><span>100% buy back</span></li></ul></div>
+      ${col('Let us help you', [['FAQs', '#/pages/faq'], ['Contact us', '#/pages/contact'], ['Returns and exchanges', '#/pages/returns'], ['Refund policy', '#/pages/refunds'], ['Cancellation policy', '#/pages/cancellation'], ['Track order', '#/track']])}
+      <div class="stay"><img class="flogo" src="img/logo-gold.png" alt="Shakti Gems &amp; Jewels"><h5>Stay connected with us</h5><div class="social"><a href="https://www.instagram.com/${esc(s.instagram)}" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></g><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg></a><a href="https://www.google.com/maps/place/Shakti+Gems+%26+Jewels/data=!4m2!3m1!1s0x390ce240a3c55c41:0xe5f1fe74fd0536e" target="_blank" rel="noopener" aria-label="Google" title="Google"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M19.5 7.2A8.7 8.7 0 1 0 20.7 12H12.4"/></svg></a><a href="https://www.facebook.com/ShaktiGemsJewels/" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 22v-8h2.7l.5-3.3h-3.2V8.6c0-1 .4-1.8 1.9-1.8h1.4V3.9c-.7-.1-1.5-.2-2.3-.2-2.5 0-4.1 1.5-4.1 4.2v2.8H7.600V14h2.8v8Z"/></svg></a><a href="https://wa.me/919818282299" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.5.1l-.8 1c-.2.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3a.5.5 0 0 0 0-.4L9.6 8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 5 5 0 0 0 1 2.6 11.3 11.3 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.5-.3Z"/></svg></a></div><p>@${esc(s.instagram)}<br>WhatsApp ${esc(s.phone)}</p></div></div>
+      <p class="finfo">${esc(s.contactNote)}<br>Phone: ${esc(s.phone)} \u00B7 Email: ${esc(s.email)} \u00B7 GSTIN: ${esc(s.gst)}</p>
+      <div class="bot"><span>\u00A9 2026 Shakti Gems & Jewels. Demo storefront with sample prices.</span><span class="pay">${s.payments.upi ? '<span>UPI</span>' : ''}${s.payments.card ? '<span>CARDS</span>' : ''}${s.payments.netbanking ? '<span>NETBANKING</span>' : ''}</span></div></footer>`;
   }
   function mnav() {
-    const L = [['Earrings', '#/collections/earrings'], ['Rings', '#/collections/rings'], ['Bangles', '#/collections/bangles'], ['Bracelets', '#/collections/bracelets'], ['Necklaces', '#/collections/necklaces'], ['Jewellery sets', '#/collections/jewellery-sets'], ['Coins & bars', '#/collections/coins'], ['Men', '#/collections/mens-jewellery'], ['Gifts', '#/collections/gifts']];
-    return `<div class="mnav" id="mnav" aria-label="Menu"><div class="top"><a class="logo" href="#/"><img class="lg-d" src="img/logo-deep.png" alt="Shakti Gems &amp; Jewels"><img class="lg-g" src="img/logo-gold.png" alt="" aria-hidden="true"></a><button class="ic" data-close aria-label="Close menu">${I.x}</button></div><ul>${L.map(([t, l]) => `<li><a href="${l}">${t}<span>\u2192</span></a></li>`).join('')}</ul><div class="sub"><a href="#/account">Account</a><a href="#/wishlist">Wishlist</a><a href="#/track">Track order</a><a href="#/pages/contact">Contact</a></div></div>`;
+    const row = (t, l) => `<li><a href="${l}">${esc(t)}<span>\u2192</span></a></li>`;
+    const items = GK.MENU.map(([slug, n, , , kids]) => kids.length ? `<li><details><summary>${esc(n)}${chev}</summary><ul class="kids">${kidLinks(kids)}</ul></details></li>` : row(n, '#/collections/' + slug)).join('') + PAGES.map(([t, l]) => row(t, l)).join('');
+    return `<div class="mnav" id="mnav" aria-label="Menu"><div class="top"><a class="logo" href="#/"><img class="lg-d" src="img/logo-deep.png" alt="Shakti Gems &amp; Jewels"><img class="lg-g" src="img/logo-gold.png" alt="" aria-hidden="true"></a><button class="ic" data-close aria-label="Close menu">${I.x}</button></div><ul>${items}</ul><div class="sub"><a href="#/account">Account</a><a href="#/wishlist">Wishlist</a><a href="#/track">Track order</a><a href="#/pages/contact">Contact</a></div></div>`;
   }
   function shell() {
     const s = S();
     $('#root').innerHTML = `<div class="open" id="open"><canvas role="img" aria-label="Shakti Gems and Jewels"></canvas></div>
-      <div class="ann" id="ann">${s.announcements.map((a, i) => `<span class="${i ? '' : 'on'}">${esc(a)}</span>`).join('')}</div>${header()}${mnav()}
+      <div class="ann" id="ann"><div class="annmsg">${s.announcements.map((a, i) => `<span class="${i ? '' : 'on'}">${esc(a)}</span>`).join('')}</div>${s.gold && (s.gold.r24 || s.gold.r22) ? `<div class="grate"><em>Today's gold rate</em>${s.gold.r24 ? `<b>24K ${money(s.gold.r24)}/g</b>` : ''}${s.gold.r22 ? `<b>22K ${money(s.gold.r22)}/g</b>` : ''}${s.gold.sample ? '<i>sample</i>' : ''}</div>` : ''}</div>${header()}${mnav()}
       <main id="app"></main><div id="foot"></div>
       <div class="scrim" id="scrim"></div>
       <aside class="drawer" id="cart" aria-label="Shopping bag"></aside>
       <div class="search" id="search" role="dialog" aria-label="Search"><div class="sb"><button class="ic" data-close aria-label="Close search">${I.x}</button><input id="q" type="search" placeholder="Search jewellery" autocomplete="off" aria-label="Search jewellery"></div><div class="res" id="qres"></div></div>
-      <div class="toast" id="toast" role="status" aria-live="polite"></div>`;
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <a class="wafloat" href="https://wa.me/919818282299" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.5.1l-.8 1c-.2.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3a.5.5 0 0 0 0-.4L9.6 8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 5 5 0 0 0 1 2.6 11.3 11.3 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.5-.3Z"/></svg></a>`;
     $('#foot').innerHTML = footer();
     // announcement rotator
     let ai = 0; const sp = $$('#ann span'); if (sp.length > 1) setInterval(() => { sp[ai].classList.remove('on'); ai = (ai + 1) % sp.length; sp[ai].classList.add('on'); }, 4200);
@@ -148,7 +163,7 @@
       <div class="db">${ls.length ? ls.map(l => `<div class="li"><a class="im" href="#/product/${l.p.slug}"><img src="${imgT(l.p.imgs[0])}" alt="${esc(l.p.name)}"></a><div><div class="nm">${esc(l.p.name)}</div><div class="meta">${l.size ? 'Size ' + esc(l.size) + ' \u00B7 ' : ''}${money(l.p.price)}</div><div class="row"><div class="qty"><button data-q="${l.key}|-1" aria-label="Decrease">\u2212</button><span>${l.qty}</span><button data-q="${l.key}|1" aria-label="Increase">+</button></div><button class="rm" data-rm="${l.key}">Remove</button></div></div></div>`).join('')
         : `<div class="empty"><div class="h3">Your bag is empty</div><p>Find something that catches the light.</p><a class="btn" style="margin-top:24px" href="#/collections/all">Shop all jewellery</a></div>`}</div>
       ${ls.length ? `<div class="df"><div class="fsn">${left > 0 ? `Add ${money(left)} more for free standard delivery (demo rate)` : 'Standard delivery is free on this bag (demo rate)'}</div><div class="fs"><i style="width:${pct}%"></i></div>
-        <div class="tot g"><span>Subtotal</span><span>${money(t.sub)}</span></div><a class="btn block" href="#/checkout">Checkout</a><p style="font-size:12px;color:var(--mute);margin-top:12px;text-align:center">Gift message and gift wrap are added at checkout.</p></div>` : ''}`;
+        <div class="tot g"><span>Subtotal</span><span>${money(t.sub)}</span></div><a class="btn block" href="#/checkout">Checkout</a></div>` : ''}`;
     d.onclick = e => { const q = e.target.closest('[data-q]'); if (q) { const [pid, size, dd] = q.dataset.q.split('|'); APP.setQty(pid + '|' + size, +dd); } const r = e.target.closest('[data-rm]'); if (r) APP.removeLine(r.dataset.rm); };
   };
 
@@ -158,7 +173,7 @@
     const r = $('#qres'); q = q.trim().toLowerCase();
     if (!q) {
       const rec = GK.searches();
-      r.innerHTML = `${rec.length ? `<h6>Recent searches</h6><div class="tags">${rec.map(x => `<a class="chip" href="#/search?q=${encodeURIComponent(x)}">${esc(x)}</a>`).join('')}</div>` : ''}<h6>Popular</h6><div class="tags">${['hoops', 'pendant', 'tennis bracelet', 'gift', 'men', 'oxidised', 'stack rings'].map(x => `<a class="chip" href="#/search?q=${encodeURIComponent(x)}">${x}</a>`).join('')}</div><h6>Suggested for you</h6><div class="grid">${pub().filter(p => p.bestseller).slice(0, 5).map(APP.card).join('')}</div>`; return;
+      r.innerHTML = `${rec.length ? `<h6>Recent searches</h6><div class="tags">${rec.map(x => `<a class="chip" href="#/search?q=${encodeURIComponent(x)}">${esc(x)}</a>`).join('')}</div>` : ''}<h6>Popular</h6><div class="tags">${['earrings', 'rings', 'bracelets'].map(x => `<a class="chip" href="#/search?q=${encodeURIComponent(x)}">${x}</a>`).join('')}</div><h6>Suggested for you</h6><div class="grid">${pub().filter(p => p.bestseller).slice(0, 5).map(APP.card).join('')}</div>`; return;
     }
     const res = APP.find(q), cats = GK.CATS.filter(c => c.n.toLowerCase().includes(q));
     r.innerHTML = (cats.length ? `<h6>Categories</h6><div class="tags">${cats.map(c => `<a class="chip" href="#/collections/${c.k === 'sets' ? 'jewellery-sets' : c.k === 'men' ? 'mens-jewellery' : c.k}">${esc(c.n)}</a>`).join('')}</div>` : '') +
@@ -214,24 +229,23 @@
       <img class="poster" src="media/hero.jpg" alt="Diamond rings, a diamond choker and a solitaire ring from Shakti Gems and Jewels">
       <video class="vd" data-v="media/hero.mp4" poster="media/hero.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
       <video class="vm" data-v="media/hero-m.mp4" poster="media/hero-m.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
-      <div class="in"><div class="wm-lock"><h1 class="wm" aria-label="Shakti Gems and Jewels">Shakti</h1><span class="wm-sub" aria-hidden="true">Gems &amp; Jewels</span></div><div class="side"><p>${esc(s.tagline)}</p><small>Earrings, rings, bangles, bracelets and bridal sets. Natural, certified diamonds.</small><div class="cta"><a class="btn" href="#/collections/all">Explore collection</a><a class="lnk" href="#/pages/story">Our story</a></div></div></div>
+      <div class="in"><div class="wm-lock"><h1 class="wm" aria-label="Shakti Gems and Jewels">Shakti</h1><span class="wm-sub" aria-hidden="true">Gems &amp; Jewels</span></div><div class="side"><p>${esc(s.tagline)}</p><div class="cta"><a class="btn" href="#/collections/all">Explore collection</a></div></div></div>
       <div class="scrollcue" aria-hidden="true"></div>
     </section>
     <section class="s wrap ks"><div class="sechead"><div><span class="eyebrow">Shop by jewellery</span><h2 class="h2">Earrings, rings, bangles <em>and more.</em></h2></div><a class="lnk" href="#/collections/all">View all</a></div><ol class="ks-list">${strips}</ol></section>
     <section class="s wrap" style="padding-top:0"><div class="intro"><div style="position:relative"><div class="ph rv"><img loading="lazy" src="${imgP(73)}" alt="Two hands wearing diamond rings"></div><div class="ph b rv"><img loading="lazy" src="${imgP(50)}" alt="A wrist wearing four diamond tennis bracelets"></div></div>
       <div class="tx rv"><span class="eyebrow">South Delhi, since 1937</span><h2 class="h2">Some things never <em>lose their shine.</em></h2><p class="lead">Designer diamond jewellery from a Govt. approved jeweller. Natural, certified and custom-crafted.</p><p style="margin-top:34px"><a class="lnk" href="#/pages/story">Our story</a></p></div></div></section>
     <section class="s wrap bg-bone" style="margin-inline:0;padding-inline:var(--pad)"><div class="sechead"><div><span class="eyebrow">Featured collection</span><h2 class="h2">Pieces to keep <em>forever.</em></h2></div><a class="lnk" href="#/collections/all">Shop all</a></div><div class="grid">${feat.map(APP.card).join('')}</div></section>
-    <section class="s wrap"><div class="stack"><div class="head rv"><span class="eyebrow">The campaign</span><h2 class="h2" style="margin:14px 0 20px">Little details. <em>Lasting impressions.</em></h2><p class="lead">From the counter: a bangle on the wrist, earrings turning towards the light, a solitaire on the hand.</p><p style="margin-top:28px"><a class="lnk" href="#/collections/bracelets">Shop the edit</a></p></div>
-      ${vid('a', 'media/v-bracelet.mp4', 'media/v-bracelet.jpg').replace('</div>', '<span class="lb">Bracelets</span></div>')}${vid('b', 'media/v-earrings.mp4', 'media/v-earrings.jpg').replace('</div>', '<span class="lb">Earrings</span></div>')}${vid('c', 'media/v-pendant.mp4', 'media/v-pendant.jpg').replace('</div>', '<span class="lb">Rings</span></div>')}</div></section>
     <section class="story"><img loading="lazy" src="${imgP(156)}" alt="A woman wearing sapphire drop earrings and a ring"><div class="in"><span class="eyebrow">The collection</span><h2 class="h1">An expression of <em style="color:#cfc8b8">you.</em></h2><a class="btn light" href="#/collections/all">Explore the collection</a></div></section>
-    <section class="s wrap"><div class="sechead"><div><span class="eyebrow">For every occasion</span><h2 class="h2">Your story, <em>beautifully expressed.</em></h2></div></div>
-      <div class="occ">${[['Everyday elegance', 'Light pieces for every day', '#/collections/all?style=Everyday', 46], ['Celebrations', 'Sparkle for the evening', '#/collections/all?style=Statement', 68], ['Gifting', 'Chosen to be given', '#/collections/gifts', 0], ['Special occasions', 'Bridal, polki and temple', '#/collections/all?style=Traditional', 33]].map(o => `<a class="rv" href="${o[2]}"><img loading="lazy" src="${imgT(o[3])}" alt="${o[0]}"><span>${o[0]}<small>${o[1]}</small></span></a>`).join('')}</div></section>
-    <section class="giftband"><div class="ph"><img loading="lazy" src="${imgP(0)}" alt="A diamond ring being unwrapped from tissue"></div><div class="tx rv"><span class="eyebrow">The gift edit</span><h2 class="h2">Give something <em>that lasts.</em></h2><p class="lead">Some moments deserve more than words. Make them unforgettable with a gift from Shakti.</p><p style="margin-top:28px"><a class="btn" href="#/collections/gifts">Explore gifts</a></p><div class="card">Write something meaningful\u2026<small>Your message, on a card in the box</small></div></div></section>
     <section class="s wrap"><div class="promise">${s.benefits.map(b => `<div class="rv"><b>${esc(b.t)}</b><p>${esc(b.d)}</p></div>`).join('')}</div></section>
+    <section class="s wrap trust" style="padding-top:0"><h2 class="h2">Why 10,000+ families <em>trust Shakti.</em></h2><ul><li class="rv"><span><img loading="lazy" src="img/trust/care.png" alt=""></span><p>Free lifetime<br>jewellery maintenance</p></li><li class="rv"><span><img loading="lazy" src="img/trust/valuer.png" alt=""></span><p>Govt. approved<br>jewellery valuer</p></li><li class="rv"><span><img loading="lazy" src="img/trust/diamond.png" alt=""></span><p>Free natural<br>diamond testing</p></li><li class="rv"><span><img loading="lazy" src="img/trust/gold.png" alt=""></span><p>Free gold<br>purity testing</p></li><li class="rv"><span><img loading="lazy" src="img/trust/huid.png" alt=""></span><p>100%<br>HUID jewellery</p></li><li class="rv"><span><img loading="lazy" src="img/trust/exchange.png" alt=""></span><p>100% exchange of<br>jewellery for lifetime</p></li><li class="rv"><span><img loading="lazy" src="img/trust/igi.png" alt=""></span><p>IGI/GIA certified<br>natural diamond</p></li><li class="rv"><span><img loading="lazy" src="img/trust/trusted.png" alt=""></span><p>IGI<br>trusted jeweller</p></li><li class="rv"><span><img loading="lazy" src="img/trust/factory.png" alt=""></span><p>Direct factory<br>to consumer</p></li></ul></section>
+    <section class="s wrap certs" style="padding-top:0"><div class="sechead"><div><span class="eyebrow">Assurance</span><h2 class="h2">Certified <em>by.</em></h2></div></div><ul>${[['sgl', 'SGL'], ['bis', 'BIS 916 and 750, 100% hallmarked jewellery'], ['gia', 'GIA'], ['cgl', 'CGL, The Certified Gemological Laboratory of Europe'], ['iages', 'IAGES, Indian Association for Gold Excellence and Standards'], ['igi', 'International Gemological Institute']].map(c => `<li class="rv"><img loading="lazy" src="img/cert/${c[0]}.png" alt="${c[1]}"></li>`).join('')}</ul></section>
     <section class="s wrap" style="padding-top:0"><div class="sechead"><div><span class="eyebrow">@${esc(s.instagram)}</span><h2 class="h2">Follow the <em>reflection.</em></h2></div><a class="lnk" href="https://www.instagram.com/${esc(s.instagram)}" target="_blank" rel="noopener">Follow @${esc(s.instagram.toUpperCase())}</a></div><div class="ig">${[13, 48, 63, 10, 73, 57].map((i, k) => `<a class="rv" href="https://www.instagram.com/${esc(s.instagram)}" target="_blank" rel="noopener" aria-label="Shakti Gems and Jewels on Instagram"><img loading="lazy" src="${imgT(i)}" alt=""></a>`).join('')}</div></section>
-    <section class="s wrap bg-bone" style="margin-inline:0;padding-inline:var(--pad)"><div class="news rv"><span class="eyebrow">Newsletter</span><h2 class="h2" style="margin:14px 0 14px">Letters from <em>Shakti.</em></h2><p class="lead" style="margin-inline:auto">Be the first to discover new collections, thoughtful edits and special moments.</p><form id="nl" novalidate><input type="email" id="nle" placeholder="Your email address" aria-label="Email address" autocomplete="email"><button type="submit">Subscribe</button></form><div class="msg" id="nlm" role="status"></div></div></section>`,
+    <section class="s wrap visit" style="padding-top:0"><div class="sechead"><div><span class="eyebrow">Our store</span><h2 class="h2">Visit <em>us.</em></h2></div></div>
+      <div class="vbox"><div class="car"><div class="vph on"><img src="img/store/front.jpg" alt="Shakti Gems &amp; Jewels shop front"></div><div class="vph"><img src="img/store/inside.jpg" alt="Inside the Shakti Gems &amp; Jewels store"></div><div class="dots"><button type="button" data-i="0" aria-label="Show photo 1" class=on></button><button type="button" data-i="1" aria-label="Show photo 2"></button></div></div>
+      <div class="vtx"><h3>GK-2, South Delhi</h3><p>Shop No. 10, Ground Floor, JMD Kohinoor Gallery, Masjid Moth, Greater Kailash-II, New Delhi 110048</p><p>Open 11 am to 8 pm. Tuesday closed.</p><a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=28.53679,77.2385848" target="_blank" rel="noopener">Get directions</a></div></div></section>
+`,
       '', 'Shakti Gems & Jewels, South Delhi: diamond and gold earrings, rings, bangles, bracelets, necklaces and bridal sets.');
-    $('#nl').onsubmit = e => { e.preventDefault(); const v = $('#nle').value.trim(), m = $('#nlm'); if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v)) { m.textContent = 'Please enter a valid email address.'; m.style.color = '#b04a4a'; return; } try { const l = JSON.parse(localStorage.getItem('sg1_news') || '[]'); l.push({ e: v, t: Date.now() }); localStorage.setItem('sg1_news', JSON.stringify(l)); } catch (x) { } m.style.color = 'var(--mute)'; m.textContent = 'Thank you. Your first letter is on its way (demo: stored on this device only).'; $('#nle').value = ''; };
     const slices = $$('.ks-slice'), openSlice = li => slices.forEach(x => { x.classList.toggle('is-open', x === li); $('.ks-btn', x).setAttribute('aria-expanded', x === li); });
     slices.forEach(li => { $('.ks-btn', li).onclick = () => openSlice(li); if (matchMedia('(hover:hover) and (pointer:fine)').matches) li.onpointerenter = () => openSlice(li); });
     stackScroll();
@@ -241,8 +255,8 @@
   const SORTS = [['rec', 'Recommended'], ['new', 'Newest'], ['pa', 'Price: low to high'], ['pd', 'Price: high to low'], ['best', 'Bestselling']];
   function baseList(slug, q) {
     const col = GK.COLLECTIONS.find(c => c.slug === slug); if (!col) return null; let ps = pub();
-    if (col.cat) ps = ps.filter(p => p.cat === col.cat); else if (col.gender) ps = ps.filter(p => p.gender === col.gender);
-    else if (slug === 'new-arrivals') ps = ps.filter(p => p.newArrival); else if (slug === 'bestsellers') ps = ps.filter(p => p.bestseller); else if (slug === 'gifts') ps = ps.filter(p => p.giftable);
+    if (col.f) ps = ps.filter(col.f); else if (col.cat) ps = ps.filter(p => p.cat === col.cat); else if (col.gender) ps = ps.filter(p => p.gender === col.gender);
+    else if (slug === 'new-arrivals') ps = ps.filter(p => p.newArrival); else if (slug === 'bestsellers') ps = ps.filter(p => p.bestseller);
     return { col, ps };
   }
   APP.routes.push([/^\/collections\/([a-z-]+)$/, (m, q) => {
@@ -259,9 +273,8 @@
       return l;
     };
     const chk = (key, label, vals) => vals.length < 2 ? '' : `<details ${F[key].length ? 'open' : ''}><summary>${label}</summary><div class="opts">${vals.map(v => `<label><input type="checkbox" data-f="${key}" value="${esc(v)}" ${F[key].includes(v) ? 'checked' : ''}> ${esc(key === 'cat' ? ((GK.CATS.find(c => c.k === v) || {}).n || v) : v === 'men' ? "Men's" : v === 'women' ? "Women's" : v)}</label>`).join('')}</div></details>`;
-    const html = () => `<nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Home</a> / ${col.slug === 'all' ? 'Shop all' : '<a href="#/collections/all">Shop</a> / ' + esc(col.n)}</nav>
-      <section class="chead"><div class="tx"><span class="eyebrow">Collection</span><h1 class="h1">${esc(col.n)}</h1><p class="lead">${esc(col.blurb || '')}</p></div><div class="im"><img src="${imgP(col.img)}" alt=""></div></section>
-      ${col.slug === 'gifts' ? `<div class="bar" style="padding-bottom:0"><div class="giftguide"><span class="eyebrow" style="align-self:center;margin-right:8px">Gift guide</span>${[['Under ' + money(30000), 30000], ['Under ' + money(50000), 50000], ['Under ' + money(100000), 100000]].map(g => `<button class="chip" data-gg="${g[1]}">${g[0]}</button>`).join('')}<button class="chip" data-gg="0">All gifts</button></div></div>` : ''}
+    const html = () => `<nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Home</a> / ${col.slug === 'all' ? 'Shop all' : '<a href="#/collections/all">Shop</a> / ' + (col.parent ? esc(col.parent) + ' / ' : '') + esc(col.n)}</nav>
+      <section class="chead"><div class="tx"><span class="eyebrow">${esc(col.parent || 'Collection')}</span><h1 class="h1">${esc(col.n)}</h1><p class="lead">${esc(col.blurb || '')}</p></div><div class="im"><img src="${imgP(col.img)}" alt=""></div></section>
       <div class="bar"><div class="cnt" id="cnt"></div><div class="rt"><button class="fbtn" data-open="filt">Filters</button><label class="sr" for="sort">Sort</label><select id="sort">${SORTS.map(s => `<option value="${s[0]}" ${F.sort === s[0] ? 'selected' : ''}>${s[1]}</option>`).join('')}</select></div></div>
       <div class="chips" id="chips"></div>
       <div class="shop"><aside class="filt" id="filt" aria-label="Filters"><div class="fh" style="display:none;justify-content:space-between;margin-bottom:18px"><b class="serif" style="font-size:28px;font-weight:500">Filters</b><button class="ic" data-close aria-label="Close filters">${I.x}</button></div><a href="#" class="clear" id="clr">Clear all</a>
@@ -269,13 +282,13 @@
         <details ${F.min || F.max ? 'open' : ''}><summary>Price</summary><div class="range"><input type="number" id="pmin" min="0" placeholder="Min" value="${esc(F.min)}" aria-label="Minimum price"><input type="number" id="pmax" min="0" placeholder="Max" value="${esc(F.max)}" aria-label="Maximum price"></div></details>
         ${chk('fin', 'Finish', uniq('finish'))}${chk('col', 'Colour', uniq('colour'))}${col.gender ? '' : chk('gen', 'Gender', ['women', 'men'])}${chk('sty', 'Style', uniq('style'))}
         <details><summary>Availability</summary><div class="opts"><label><input type="checkbox" id="fstock"> In stock only</label></div></details>
-        ${col.slug === 'all' ? `<details><summary>Collection</summary><div class="opts">${[['b', 'Bestsellers'], ['n', 'New arrivals'], ['g', 'Gifts']].map(f => `<label><input type="checkbox" data-f="flag" value="${f[0]}"> ${f[1]}</label>`).join('')}</div></details>` : ''}
+        ${col.slug === 'all' ? `<details><summary>Collection</summary><div class="opts">${[['b', 'Bestsellers'], ['n', 'New arrivals']].map(f => `<label><input type="checkbox" data-f="flag" value="${f[0]}"> ${f[1]}</label>`).join('')}</div></details>` : ''}
         <button class="btn block" style="margin-top:20px" id="fdone" data-close>Show results</button></aside>
         <div><div id="grid"></div></div></div>`;
     APP.mount(html(), col.n, (col.blurb || col.n) + ' Shakti Gems & Jewels, South Delhi.');
     const draw = () => {
       const l = apply(); $('#cnt').textContent = l.length + (l.length === 1 ? ' piece' : ' pieces');
-      const names = { cat: c => (GK.CATS.find(x => x.k === c) || {}).n || c, gen: g => g === 'men' ? "Men's" : "Women's", flag: f => ({ b: 'Bestsellers', n: 'New arrivals', g: 'Gifts' }[f]) };
+      const names = { cat: c => (GK.CATS.find(x => x.k === c) || {}).n || c, gen: g => g === 'men' ? "Men's" : "Women's", flag: f => ({ b: 'Bestsellers', n: 'New arrivals' }[f]) };
       const ch = []; ['sub', 'cat', 'fin', 'col', 'gen', 'sty', 'flag'].forEach(k => F[k].forEach(v => ch.push(`<button class="chip" data-rm="${k}|${esc(v)}">${esc((names[k] || (x => x))(v))} \u00D7</button>`)));
       if (F.min || F.max) ch.push(`<button class="chip" data-rm="price|">${F.min ? money(F.min) : '\u20B90'} \u2013 ${F.max ? money(F.max) : 'any'} \u00D7</button>`); if (F.stock) ch.push('<button class="chip" data-rm="stock|">In stock \u00D7</button>');
       $('#chips').innerHTML = ch.join('');
@@ -288,7 +301,6 @@
     $('#clr').onclick = e => { e.preventDefault(); clear(); };
     $('#sort').onchange = e => { F.sort = e.target.value; draw(); };
     $('#chips').onclick = e => { const b = e.target.closest('[data-rm]'); if (!b) return; const [k, v] = b.dataset.rm.split('|'); if (k === 'price') { F.min = F.max = ''; $('#pmin').value = $('#pmax').value = ''; } else if (k === 'stock') { F.stock = false; $('#fstock').checked = false; } else { F[k] = F[k].filter(x => x !== v); const i = $(`.filt input[data-f="${k}"][value="${v}"]`); if (i) i.checked = false; } draw(); };
-    $$('.giftguide [data-gg]').forEach(b => b.onclick = () => { F.max = +b.dataset.gg || ''; $('#pmax').value = F.max; draw(); });
     draw();
   }]);
   function route404() { APP.routes.slice(-1); APP.setHome(false); APP.mount(`<div class="empty" style="padding-top:140px"><div class="h3">We could not find that</div><a class="btn" style="margin-top:22px" href="#/collections/all">Shop all jewellery</a></div>`, 'Not found'); }
@@ -319,12 +331,11 @@
         <div class="stock ${out ? 'out' : low ? 'low' : ''}">${out ? 'Sold out' : low ? 'Only ' + p.stock + ' left' : 'In stock'}</div>
         <div class="buy"><div class="qty"><button id="qm" aria-label="Decrease">\u2212</button><span id="qv">1</span><button id="qp" aria-label="Increase">+</button></div><button class="btn" id="addb" ${out ? 'disabled' : ''}>${out ? 'Sold out' : 'Add to bag'}</button></div>
         <div class="buy2"><button class="btn ghost" id="buyb" ${out ? 'disabled' : ''}>Buy now</button><button class="wlb ${wished(p.id) ? 'on' : ''}" data-wl="${p.id}" aria-label="Save to wishlist" aria-pressed="${wished(p.id)}">${I.heart}</button></div>
-        ${p.giftable ? `<div class="gbox"><div class="gi">${I.gift}</div><div><b>Make it a gift</b><small>Add a message and gift wrap at checkout.</small></div><button class="lnk" id="giftb" ${out ? 'disabled' : ''}>Send as a gift</button></div>` : ''}
         <div class="acc"><details open><summary>Product details</summary><div class="bd"><dl>${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}<dt>Code</dt><dd>${esc(p.sku)}</dd></dl></div></details>
         <details><summary>Shipping</summary><div class="bd">Delivered in a Shakti box. Delivery times and charges are set by the shop; the demo rates are ${money(S().ship.standard)} standard (free above ${money(S().ship.freeAbove)}) and ${money(S().ship.express)} express. <a class="lnk" href="#/pages/shipping">Shipping policy</a></div></details>
         <details><summary>Returns</summary><div class="bd">The return and exchange window will be confirmed by the shop before launch. <a class="lnk" href="#/pages/returns">Returns policy</a></div></details>
         <details><summary>Care</summary><div class="bd">Store apart in the pouch provided, away from moisture and perfume. Wipe gently with a soft dry cloth after wearing. Take off before swimming, bathing or exercise.</div></details>
-        <details><summary>Questions</summary><div class="bd"><b>Is this a gift?</b> Yes, add a message and gift wrap at checkout.<br><b>Can I change the size?</b> Exchange terms will be confirmed by the shop.<br><b>Where do I ask more?</b> <a class="lnk" href="#/pages/contact">Contact us</a></div></details></div></div></div>
+        <details><summary>Questions</summary><div class="bd"><b>Can I change the size?</b> Exchange terms will be confirmed by the shop.<br><b>Where do I ask more?</b> <a class="lnk" href="#/pages/contact">Contact us</a></div></details></div></div></div>
       <section class="s wrap" style="padding-top:20px"><div class="sechead"><h2 class="h2">You may <em>also like</em></h2></div><div class="grid">${rel.map(APP.card).join('')}</div></section>
       ${recent.length ? `<section class="s wrap bg-bone" style="margin-inline:0;padding-inline:var(--pad);padding-block:70px"><div class="sechead"><h2 class="h2">Recently <em>viewed</em></h2></div><div class="grid">${recent.map(APP.card).join('')}</div></section>` : ''}
       <div class="sticky"><b>${money(p.price)}</b><button class="btn" id="addb2" ${out ? 'disabled' : ''}>${out ? 'Sold out' : 'Add to bag'}</button></div>
@@ -339,7 +350,6 @@
     const add = () => need() && APP.addToCart(p.id, size, qty);
     $('#addb').onclick = add; $('#addb2').onclick = add;
     $('#buyb').onclick = () => { if (need() && APP.addToCart(p.id, size, qty, true)) location.hash = '#/checkout'; };
-    const g = $('#giftb'); if (g) g.onclick = () => { if (need() && APP.addToCart(p.id, size, qty, true)) { const d = GK.draft(); d.gift = true; GK.saveDraft(d); location.hash = '#/checkout'; } };
   }]);
 
   /* ---------- boot ---------- */
@@ -353,3 +363,14 @@
   })();
   window.addEventListener('DOMContentLoaded', () => { shell(); route(); });
 })();
+
+// store photo carousel
+function carShow(car, i) {
+  const n = car.querySelectorAll('.vph').length; i = (i + n) % n;
+  car.querySelectorAll('.vph').forEach((e, j) => e.classList.toggle('on', j === i));
+  car.querySelectorAll('.dots button').forEach((e, j) => e.classList.toggle('on', j === i));
+}
+document.addEventListener('click', e => { const d = e.target.closest('.car .dots button'); if (d) carShow(d.closest('.car'), +d.dataset.i); });
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => document.querySelectorAll('.car').forEach(c => {
+  if (!c.matches(':hover')) carShow(c, [...c.querySelectorAll('.vph')].findIndex(e => e.classList.contains('on')) + 1);
+}), 3500);

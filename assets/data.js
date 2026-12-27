@@ -32,9 +32,41 @@
     { slug: 'pendants', n: 'Pendants', cat: 'pendants', img: 59 },
     { slug: 'chains', n: 'Gold Chains', cat: 'chains', img: 8 },
     { slug: 'coins', n: 'Coins & Bars', cat: 'coins', img: 77 },
-    { slug: 'mens-jewellery', n: "Men's Jewellery", gender: 'men', img: 30, blurb: 'Rings and bracelets for men.' },
-    { slug: 'gifts', n: 'Gifts', blurb: 'Pieces chosen to be given. Add a message and gift wrap at checkout.', img: 0 }
+    { slug: 'mens-jewellery', n: "Men's Jewellery", gender: 'men', img: 30, blurb: 'Rings and bracelets for men.' }
   ];
+  /* top menu: [parent slug, name, image, filter, [[child slug, name, image, filter], ...]] in the shop's own order */
+  const dia = c => p => p.cat === c && p.finish === 'Diamond';
+  const gold = c => p => p.cat === c && p.finish === 'Plain gold';
+  const man = s => p => p.cat === 'men' && p.sub === s;
+  const MENU = [
+    ['diamond', 'Diamond Collection', 25, null, [
+      ['diamond-rings', 'Rings', 21, dia('rings')],
+      ['diamond-bracelets', 'Bracelets', 50, dia('bracelets')],
+      ['diamond-bangles', 'Bangles', 53, dia('bangles')],
+      ['diamond-earrings', 'Earrings', 10, p => p.cat === 'earrings' && p.finish === 'Diamond' && p.sub !== 'Bali'],
+      ['diamond-bali', 'Bali', 7, p => p.sub === 'Bali' && p.finish === 'Diamond'],
+      ['diamond-sets', 'Diamond Sets', 68, p => p.cat === 'sets'],
+      ['pendant-sets', 'Pendant Sets', 59, dia('pendants')],
+      ['mangalsutra', 'Mangalsutra', 46, p => p.sub === 'Mangalsutra'],
+      ['nose-pin', 'Nose Pin', 12, p => p.sub === 'Nose Pin']]],
+    ['gold-italian', 'Gold Italian Collection', 8, null, [
+      ['italian-chains', 'Chains', 8, p => p.cat === 'chains'],
+      ['italian-bracelets', 'Bracelets', 3, gold('bracelets')],
+      ['italian-earrings', 'Earrings', 10, gold('earrings')],
+      ['italian-rings', 'Rings', 21, gold('rings')],
+      ['gold-sets', 'Gold Sets', 68, gold('sets')]]],
+    ['mens-collection', "Men's Collection", 30, null, [
+      ['mens-bracelets', 'Bracelets', 78, man('Bracelet')],
+      ['mens-rings', 'Rings', 30, man('Ring')]]],
+    ['gold-silver-bars', 'Gold and Silver Bars', 77, null, [
+      ['gold-coins', 'Gold Coins', 77, p => p.cat === 'coins' && p.colour !== 'Silver'],
+      ['silver-coins', 'Silver Coins', 11, p => p.cat === 'coins' && p.colour === 'Silver']]],
+    ['gemstones', 'Gemstones', 5, p => p.finish === 'Gemstone', []]
+  ];
+  MENU.forEach(([slug, n, img, f, kids]) => {
+    kids.forEach(([s, kn, ki, kf]) => COLLECTIONS.push({ slug: s, n: kn, img: ki, f: kf, parent: n, blurb: n + '.' }));
+    COLLECTIONS.push({ slug, n, img, f: f || (p => kids.some(k => k[3](p))), blurb: 'From Shakti Gems & Jewels.' });
+  });
   CATS.forEach(c => { const col = COLLECTIONS.find(x => x.cat === c.k); if (col) col.blurb = c.blurb; });
 
   const RING_SIZES = ['10', '12', '14', '16', '18'];
@@ -123,15 +155,16 @@
   /* ---------- settings, coupons ---------- */
   const SETTINGS0 = {
     name: 'Shakti Gems & Jewels', tagline: 'Trusted name since 1937.',
-    email: null, phone: null, address: 'GK-2, South Delhi', gst: null, instagram: 'shaktigemsnjewelss',
-    contactNote: 'Visit our store in GK-2, South Delhi. WhatsApp number, full address and GST number to be confirmed before launch.',
+    email: 'shaktigemsjewels@yahoo.in', phone: '98182 82299', address: 'Shop No. 10, Ground Floor, JMD Kohinoor Gallery, Masjid Moth, Greater Kailash-II, New Delhi 110048', gst: '07AIWPM4165G1ZS', instagram: 'shaktigemsnjewelss',
+    contactNote: 'Visit our store: Shop No. 10, Ground Floor, JMD Kohinoor Gallery, Masjid Moth, Greater Kailash-II, New Delhi 110048.',
     ship: { standard: 250, freeAbove: 50000, express: 500, note: 'Demo delivery rates, to be confirmed by the shop.' },
     giftWrap: [
       { id: 'standard', name: 'Standard packaging', fee: 0, note: 'Shakti jewellery box' },
       { id: 'signature', name: 'Signature gift wrap', fee: 299, note: 'Teal box, gold ribbon and card (demo fee)' }
     ],
     giftMsgMax: 200,
-    announcements: ['Trusted name since 1937 · South Delhi', 'Add a message and gift wrap at checkout.', 'Demo site: prices and delivery rates are sample values.'],
+    gold: { r24: 12000, r22: 11000, sample: true, at: null },
+    announcements: ['Trusted name since 1937 · South Delhi', 'Demo site: prices and delivery rates are sample values.'],
     benefits: [
       { t: 'Since 1937', d: 'A South Delhi jeweller trusted across generations.' },
       { t: 'Natural and certified', d: 'Designer diamond jewellery with natural diamonds.' },
@@ -165,26 +198,16 @@
         items.push({ pid: p.id, name: p.name, size: p.sizes ? p.sizes[Math.floor(r() * p.sizes.length)] : null, qty: 1, price: p.price, img: p.imgs[0] });
       }
       const sub = items.reduce((a, b) => a + b.price * b.qty, 0);
-      const isGift = r() < .3, wrap = isGift && r() < .6;
-      const ship = sub >= 50000 ? 0 : 250, wrapFee = wrap ? 199 : 0, disc = r() < .15 && sub >= 25000 ? 1000 : 0;
+      const isGift = r() < .3;
+      const ship = sub >= 50000 ? 0 : 250, wrapFee = 0, disc = r() < .15 && sub >= 25000 ? 1000 : 0;
       const age2 = (now - ts) / D;
       const status = age2 > 9 ? (r() < .06 ? 'Cancelled' : 'Delivered') : age2 > 5 ? 'Shipped' : age2 > 2 ? (r() < .5 ? 'Packed' : 'Confirmed') : 'New';
       const o = {
         id: 'SG-' + (n++), ts, status, customer: { name: nm, phone: '98' + String(10000000 + Math.floor(r() * 89999999)), email: nm.split(' ')[0].toLowerCase() + '@example.com' },
         ship: { name: nm, phone: '', line1: (10 + Math.floor(r() * 80)) + ', Sample Street', line2: '', city: c[0], state: c[1], pin: c[2], country: 'India' },
         items, sub, disc, coupon: disc ? 'WELCOME1000' : '', shipMethod: 'Standard', shipFee: ship, wrapFee, total: sub - disc + ship + wrapFee,
-        payment: { method: ['UPI', 'Card', 'Netbanking'][Math.floor(r() * 3)], status: 'Demo payment' }, gift: null, demo: true
+        payment: { method: ['UPI', 'Card', 'Netbanking'][Math.floor(r() * 3)], status: 'Demo payment' }, gift: isGift, demo: true
       };
-      if (isGift) {
-        const rn = FIRST[Math.floor(r() * FIRST.length)] + ' ' + LAST[Math.floor(r() * LAST.length)], c2 = CITY[Math.floor(r() * CITY.length)];
-        o.gift = {
-          recipient: { name: rn, phone: '97' + String(10000000 + Math.floor(r() * 89999999)), email: '' },
-          message: ['Happy birthday. May this year shine.', 'For our anniversary. Here is to many more.', 'Congratulations, you earned this.', 'Thinking of you, always.'][Math.floor(r() * 4)],
-          sender: nm.split(' ')[0], wrap: wrap ? { id: 'signature', name: 'Signature gift wrap', fee: 299 } : { id: 'standard', name: 'Standard packaging', fee: 0 },
-          hidePrice: r() < .6, date: ''
-        };
-        o.ship = { name: rn, phone: o.gift.recipient.phone, line1: (5 + Math.floor(r() * 90)) + ', Sample Colony', line2: '', city: c2[0], state: c2[1], pin: c2[2], country: 'India' };
-      }
       out.push(o);
     }
     return out.sort((a, b) => b.ts - a.ts);
@@ -197,12 +220,12 @@
     write('orders', seedOrders(PRODUCTS0)); write('seeded', SEED_V);
   }
   const GK = {
-    CATS, COLLECTIONS, STATUSES, RING_SIZES,
+    CATS, COLLECTIONS, MENU, STATUSES, RING_SIZES,
     products: () => read('products', PRODUCTS0),
     saveProducts: v => write('products', v),
     product: slug => GK.products().find(p => p.slug === slug),
     productById: id => GK.products().find(p => p.id === +id),
-    settings: () => Object.assign({}, SETTINGS0, read('settings', {})),
+    settings: () => { const s = Object.assign({}, SETTINGS0, read('settings', {})); s.announcements = s.announcements.filter(a => !/gift wrap/i.test(a)); if (s.address === 'GK-2, South Delhi') s.address = SETTINGS0.address; if (/to be confirmed before launch/.test(s.contactNote)) s.contactNote = SETTINGS0.contactNote; if (/098101|29211955/.test(s.phone || '')) s.phone = ''; ['email', 'phone', 'gst'].forEach(k => { if (!s[k]) s[k] = SETTINGS0[k]; }); return s; },
     saveSettings: v => write('settings', v),
     coupons: () => read('coupons', COUPONS0), saveCoupons: v => write('coupons', v),
     orders: () => read('orders', []), saveOrders: v => write('orders', v),
